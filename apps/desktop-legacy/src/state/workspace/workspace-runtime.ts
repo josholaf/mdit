@@ -4,6 +4,7 @@ import {
 	type LocalMutationTarget,
 } from "@mdit/local-fs-origin"
 import { createState } from "../create-state"
+import { countWords, todayKey } from "./settings"
 import { createWorkspaceExplorerCommands } from "./explorer-commands"
 import { createWorkspaceFileCommands } from "./file-commands"
 import {
@@ -107,11 +108,35 @@ export function createWorkspaceRuntime({
 		defaultTtlMs: DEFAULT_LOCAL_MUTATION_TTL_MS,
 	})
 	let disposed = false
+	const lastWordCounts = new Map<string, number>()
 	let startup: Promise<void> | undefined
 	let transition = Promise.resolve()
 
 	const isCurrentSession = (sessionId: number) =>
 		!disposed && getSnapshot().sessionId === sessionId
+
+	const recordWritingActivity = (path: string, content: string) => {
+		const nextWordCount = countWords(content)
+		const previousWordCount = lastWordCounts.get(path)
+		lastWordCounts.set(path, nextWordCount)
+		if (previousWordCount === undefined) return
+		const addedWords = Math.max(0, nextWordCount - previousWordCount)
+		if (addedWords === 0) return
+		const { workspacePath, writingActivity, writingEntries } = getSnapshot()
+		if (!workspacePath) return
+		const day = todayKey()
+		const nextActivity = {
+			...writingActivity,
+			[day]: (writingActivity[day] ?? 0) + addedWords,
+		}
+		state.update({
+			writingActivity: nextActivity,
+			writingEntries: { ...writingEntries, [path]: day },
+		})
+		void settings.saveSettings(workspacePath, { writingActivity: nextActivity }).catch((error) => {
+			console.error("Failed to save writing activity:", error)
+		})
+	}
 
 	const runTransition = (work: () => Promise<void>) => {
 		const pending = transition.then(async () => {
@@ -333,6 +358,7 @@ export function createWorkspaceRuntime({
 			getEntryByPath: tree.getEntryByPath,
 			refreshWorkspaceEntries: tree.refreshWorkspaceEntries,
 			updateEntryModifiedDate: tree.updateEntryModifiedDate,
+			recordWritingActivity,
 			registerLocalMutation,
 			reconcileSavedDocumentRename,
 			setWorkspace,
