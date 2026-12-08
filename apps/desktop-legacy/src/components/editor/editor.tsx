@@ -181,6 +181,7 @@ function EditorContent({
 		consumeTabPendingHistorySelectionRestore,
 	} = runtime.documents.commands
 	const { resetFocusMode } = runtime.window.commands
+	const { recordWritingActivity } = runtime.workspace.commands
 	const isFocusMode = useWindowState((state) => state.isFocusMode)
 	const workspacePath = useWorkspaceState((state) => state.workspacePath)
 	const editorContainerRef = useRef<HTMLDivElement | null>(null)
@@ -191,6 +192,10 @@ function EditorContent({
 		() => createEditorKit({ documentId, onTitleExit: requestSave }),
 		[documentId, requestSave],
 	)
+
+	useEffect(() => {
+		recordWritingActivity(path, initialContent)
+	}, [initialContent, path, recordWritingActivity])
 
 	const editor = usePlateEditor({
 		chunking: {
@@ -401,6 +406,7 @@ function EditorContent({
 				}
 				onValueChange={() => {
 					recordDocumentEdit(documentId, sessionEpoch)
+					recordWritingActivity(path, serializeDraft())
 				}}
 				onKeyDown={handleTypingDetection}
 				onBlur={requestSave}
