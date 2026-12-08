@@ -331,12 +331,14 @@ function EntriesToday() {
 		}
 		return [...notes.today].sort()
 	}, [entries, writingEntries])
+	const notePathsKey = notePaths.join("\u0000")
 
 	useEffect(() => {
 		let active = true
 		const loadWordCounts = async () => {
 			try {
-				const results = await Promise.all(notePaths.map(async (path) => {
+				const paths = notePathsKey ? notePathsKey.split("\u0000") : []
+				const results = await Promise.all(paths.map(async (path) => {
 					const content = await readDocumentContent(path)
 					return content === null ? null : [path, countWords(content)] as const
 				}))
@@ -352,7 +354,7 @@ function EntriesToday() {
 		}
 		void loadWordCounts()
 		return () => { active = false }
-	}, [notePaths, readDocumentContent])
+	}, [notePathsKey, readDocumentContent])
 
 	const notes = notePaths.map((path) => {
 		const document = openDocuments.find((item) => item.path === path)
