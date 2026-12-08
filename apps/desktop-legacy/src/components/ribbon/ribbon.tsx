@@ -69,6 +69,12 @@ export function Ribbon() {
 			{...(isMac() && { "data-tauri-drag-region": "" })}
 		>
 			<RibbonButton
+				icon={SettingsIcon}
+				label="Settings"
+				binding={hotkeys["toggle-settings"]}
+				onClick={() => setSettingsDialogOpen(true)}
+			/>
+			<RibbonButton
 				icon={PanelLeftIcon}
 				label="Toggle sidebar"
 				binding={hotkeys["toggle-file-explorer"]}
@@ -107,12 +113,6 @@ export function Ribbon() {
 				/>
 			)}
 			<div className="flex-1" />
-			<RibbonButton
-				icon={SettingsIcon}
-				label="Settings"
-				binding={hotkeys["toggle-settings"]}
-				onClick={() => setSettingsDialogOpen(true)}
-			/>
 		</nav>
 	)
 }
