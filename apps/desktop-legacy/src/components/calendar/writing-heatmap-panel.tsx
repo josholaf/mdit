@@ -216,7 +216,7 @@ function ActivityHeatmap() {
 		const weeks = Array.from({ length: HEATMAP_WEEKS }, (_, week) =>
 			Array.from({ length: 7 }, (_, day) => addDays(start, week * 7 + day)),
 		)
-		const max = Math.max(0, ...Object.values(writingActivity))
+		const max = DAILY_WORD_GOAL
 		const monthLabels = weeks.map((week, index) => {
 			const first = week[0]
 			const previous = weeks[index - 1]?.[0]
