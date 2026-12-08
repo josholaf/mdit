@@ -28,7 +28,6 @@ import { RootNewFolderInput, TreeNode } from "./tree"
 import { getAncestorDirectories } from "./ui/explorer-toolbar"
 import { GitSyncStatus } from "./ui/git-sync-status"
 import { PinnedList } from "./ui/pinned-list"
-import { SettingsMenu } from "./ui/settings-menu"
 import { TopMenu } from "./ui/top-menu"
 import { UpdateButton } from "./ui/update-button"
 import { WorkspaceDropdown } from "./ui/workspace-dropdown"
@@ -415,7 +414,6 @@ export function FileExplorer() {
 					</div>
 					<footer className="px-2 pb-2 flex flex-col">
 						<UpdateButton />
-						<SettingsMenu />
 					</footer>
 				</div>
 				{isOpen && (
