@@ -2,6 +2,7 @@ import {
 	IconAdjustmentsHorizontal,
 	IconBrain,
 	IconKeyboard,
+	IconMessage,
 	IconRefresh,
 	IconSearch,
 } from "@tabler/icons-react"
@@ -29,6 +30,7 @@ export const SETTINGS_TAB_META: Record<
 	sync: { label: "Sync", icon: IconRefresh },
 	indexing: { label: "Indexing", icon: IconSearch },
 	hotkeys: { label: "Hotkeys", icon: IconKeyboard },
+	feedback: { label: "Feedback", icon: IconMessage },
 }
 
 const SETTINGS_SECTIONS: SettingsSection[] = [
@@ -46,6 +48,11 @@ const SETTINGS_SECTIONS: SettingsSection[] = [
 		id: "features",
 		label: "Features",
 		tabs: ["ai", "hotkeys"],
+	},
+	{
+		id: "support",
+		label: "Support",
+		tabs: ["feedback"],
 	},
 ]
 
