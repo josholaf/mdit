@@ -25,7 +25,7 @@ import { useEnterToRename } from "./hooks/use-enter-to-rename"
 import { useEntryPrimaryAction } from "./hooks/use-entry-primary-action"
 import { useFolderDropZone } from "./hooks/use-folder-drop-zone"
 import { RootNewFolderInput, TreeNode } from "./tree"
-import { ExplorerToolbar } from "./ui/explorer-toolbar"
+import { getAncestorDirectories } from "./ui/explorer-toolbar"
 import { GitSyncStatus } from "./ui/git-sync-status"
 import { PinnedList } from "./ui/pinned-list"
 import { SettingsMenu } from "./ui/settings-menu"
@@ -304,6 +304,19 @@ export function FileExplorer() {
 		[setCurrentCollectionPath],
 	)
 
+	const revealActiveNote = useCallback(() => {
+		if (!workspacePath || !activeTabPath) return
+		void setExpandedDirectories([
+			...new Set([
+				...expandedDirectories,
+				...getAncestorDirectories(workspacePath, activeTabPath),
+			]),
+		])
+		requestAnimationFrame(() => {
+			document.getElementById(activeTabPath)?.scrollIntoView({ block: "nearest" })
+		})
+	}, [activeTabPath, expandedDirectories, setExpandedDirectories, workspacePath])
+
 	const handleExplorerPointerDownCapture = useCallback(
 		(event: React.PointerEvent<HTMLElement>) => {
 			const target = event.target as HTMLElement | null
@@ -348,27 +361,17 @@ export function FileExplorer() {
 							onWorkspaceSelect={setWorkspace}
 							onWorkspaceRemove={removeWorkspaceFromHistory}
 							onOpenFolderPicker={openFolderPicker}
+							onNewNote={() => {
+							if (workspacePath) void createNoteAndScroll(workspacePath, { openTab: true })
+						}}
+							onNewFolder={() => {
+							if (workspacePath) beginNewFolder(workspacePath)
+						}}
+							onRevealActiveNote={revealActiveNote}
+							onCollapseAll={() => { void setExpandedDirectories([]) }}
 						/>
 						<GitSyncStatus />
 					</div>
-					<ExplorerToolbar
-						workspacePath={workspacePath}
-						activeTabPath={activeTabPath}
-						expandedDirectories={expandedDirectories}
-						onNewNote={() => {
-							if (workspacePath) {
-								void createNoteAndScroll(workspacePath, { openTab: true })
-							}
-						}}
-						onNewFolder={() => {
-							if (workspacePath) {
-								beginNewFolder(workspacePath)
-							}
-						}}
-						setExpandedDirectories={(paths) => {
-							void setExpandedDirectories(paths)
-						}}
-					/>
 					<div
 						className="flex flex-1 min-h-0 flex-col"
 						onPointerDownCapture={handleExplorerPointerDownCapture}
