@@ -14,7 +14,7 @@ import {
 	subWeeks,
 } from "date-fns"
 import {
-	CalendarDays,
+	NotebookPen,
 	ChevronLeft,
 	ChevronRight,
 	FileText,
@@ -24,7 +24,8 @@ import { motion } from "motion/react"
 import { useMemo, useState } from "react"
 import { useResizablePanel } from "@/hooks/use-resizable-panel"
 import { useDesktopRuntime, useWindowState, useWorkspaceState } from "@/state"
-import { todayKey } from "@/state/workspace/settings"
+import { countWords, todayKey } from "@/state/workspace/settings"
+import { useDocumentState } from "@/state"
 import type { WorkspaceEntry } from "@/state/workspace/types"
 
 const DAILY_WORD_GOAL = 500
@@ -77,7 +78,7 @@ export function WritingHeatmapPanel() {
 						size="icon"
 						className="size-7 text-muted-foreground"
 						onClick={() => setCalendarPanelOpen(false)}
-						aria-label="Close writing calendar"
+						aria-label="Close writing activity"
 					>
 						<X className="size-4" />
 					</Button>
@@ -316,6 +317,7 @@ function collectNotes(
 function EntriesToday() {
 	const entries = useWorkspaceState((s) => s.entries)
 	const writingEntries = useWorkspaceState((s) => s.writingEntries)
+	const openDocuments = useDocumentState((s) => s.openDocuments)
 	const openTab = useDesktopRuntime().documents.commands.openTab
 
 	const notes = useMemo(() => {
@@ -373,10 +375,10 @@ export function CalendarToggleButton() {
 				isOpen && "bg-accent text-foreground",
 			)}
 			onClick={() => toggle()}
-			aria-label="Toggle writing calendar"
-			title="Writing calendar"
+			aria-label="Toggle writing activity"
+			title="Writing activity"
 		>
-			<CalendarDays className="size-4" />
+			<NotebookPen className="size-4" />
 		</Button>
 	)
 }
