@@ -413,7 +413,6 @@ export function FileExplorer() {
 					<footer className="px-2 pb-2 flex flex-col">
 						<UpdateButton />
 						<SettingsMenu />
-						<FeedbackButton />
 					</footer>
 				</div>
 				{isOpen && (
