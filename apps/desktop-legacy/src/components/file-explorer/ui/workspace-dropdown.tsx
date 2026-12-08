@@ -11,6 +11,10 @@ type WorkspaceDropdownProps = {
 	onWorkspaceSelect: (path: string) => void
 	onWorkspaceRemove: (path: string) => void | Promise<void>
 	onOpenFolderPicker: () => void
+	onNewNote: () => void
+	onNewFolder: () => void
+	onRevealActiveNote: () => void
+	onCollapseAll: () => void
 }
 
 const VAULT_ICON_CHOICES = [
@@ -32,6 +36,10 @@ export function WorkspaceDropdown({
 	onWorkspaceSelect,
 	onWorkspaceRemove,
 	onOpenFolderPicker,
+	onNewNote,
+	onNewFolder,
+	onRevealActiveNote,
+	onCollapseAll,
 }: WorkspaceDropdownProps) {
 	const openFolderHotkey = useHotkeysState((s) => s.hotkeys["open-folder"])
 	const vaultIcon = useWorkspaceState((s) => s.vaultIcon)
@@ -49,6 +57,12 @@ export function WorkspaceDropdown({
 					text: getFolderNameFromPath(path),
 					action: () => onWorkspaceSelect(path),
 				}))
+			}
+			if (workspacePath) {
+				items.push(await MenuItem.new({ id: "new-note", text: "New note", action: onNewNote }))
+				items.push(await MenuItem.new({ id: "new-folder", text: "New folder", action: onNewFolder }))
+				items.push(await MenuItem.new({ id: "reveal-active", text: "Reveal active note", action: onRevealActiveNote }))
+				items.push(await MenuItem.new({ id: "collapse-all", text: "Collapse all folders", action: onCollapseAll }))
 			}
 			items.push(await MenuItem.new({
 				id: "open-folder",
