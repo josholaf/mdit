@@ -2,6 +2,7 @@ import { Button } from "@mdit/ui/components/button"
 import { getFolderNameFromPath } from "@mdit/utils/path-utils"
 import { Menu, MenuItem } from "@tauri-apps/api/menu"
 import { ChevronDown, InboxIcon } from "lucide-react"
+import { EntryIcon } from "@/components/icon-picker/entry-icon"
 import { useHotkeysState, useDesktopRuntime, useWorkspaceState } from "@/state"
 
 type WorkspaceDropdownProps = {
@@ -49,16 +50,12 @@ export function WorkspaceDropdown({
 					action: () => onWorkspaceSelect(path),
 				}))
 			}
-			if (items.length > 0) {
-				items.push(await MenuItem.new({ id: "workspace-separator", text: "────────" }))
-			}
 			items.push(await MenuItem.new({
 				id: "open-folder",
 				text: openFolderHotkey ? `Open Folder…  (${openFolderHotkey})` : "Open Folder…",
 				action: onOpenFolderPicker,
 			}))
 			if (workspacePath) {
-				items.push(await MenuItem.new({ id: "vault-separator", text: "────────" }))
 				for (const name of VAULT_ICON_CHOICES) {
 					items.push(await MenuItem.new({
 						id: `vault-icon-${name}`,
@@ -90,7 +87,7 @@ export function WorkspaceDropdown({
 			aria-label="Choose workspace folder"
 			title="Choose workspace folder"
 		>
-			<InboxIcon className="size-4 shrink-0 text-muted-foreground" />
+			<EntryIcon icon={vaultIcon} fallback={InboxIcon} className="shrink-0 text-muted-foreground" />
 			<span className="flex-1 text-start text-sm text-overflow-mask">
 				{currentWorkspaceName}
 			</span>
