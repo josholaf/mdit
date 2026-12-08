@@ -3,6 +3,7 @@ import {
 	createWorkspaceRuntime,
 	type WorkspaceRuntimeDependencies,
 } from "./workspace-runtime"
+import { todayKey } from "./settings"
 
 const makeDocumentCommands = (
 	closeAllTabs = async () => true,
@@ -62,6 +63,25 @@ function makeRuntime(overrides: Partial<WorkspaceRuntimeDependencies> = {}) {
 }
 
 describe("workspace runtime", () => {
+	it("records newly written words for the daily heatmap", async () => {
+		const saveSettings = vi.fn(async () => {})
+		const runtime = makeRuntime({
+			settings: { loadSettings: async () => ({}), saveSettings },
+		})
+		await runtime.commands.setWorkspace("/vault")
+
+		runtime.commands.recordWritingActivity("/vault/note.md", "First word.")
+		runtime.commands.recordWritingActivity("/vault/note.md", "First word. Second word.")
+
+		const day = todayKey()
+		expect(runtime.getSnapshot().writingActivity[day]).toBe(1)
+		expect(runtime.getSnapshot().writingEntries["/vault/note.md"]).toBe(day)
+		expect(saveSettings).toHaveBeenCalledWith("/vault", {
+			writingActivity: { [day]: 1 },
+		})
+		await runtime.dispose()
+	})
+
 	it("finishes the opening session before applying the next workspace request", async () => {
 		let releaseMigration!: () => void
 		const pendingMigration = new Promise<void>((resolve) => {
