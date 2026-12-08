@@ -356,6 +356,7 @@ export function createWorkspaceRuntime({
 		commands: {
 			...fileCommands,
 			getEntryByPath: tree.getEntryByPath,
+			readDocumentContent: async (path: string) => (await readDocument(path))?.content ?? null,
 			refreshWorkspaceEntries: tree.refreshWorkspaceEntries,
 			updateEntryModifiedDate: tree.updateEntryModifiedDate,
 			recordWritingActivity,
