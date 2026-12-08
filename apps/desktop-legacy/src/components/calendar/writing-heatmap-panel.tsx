@@ -335,15 +335,19 @@ function EntriesToday() {
 	useEffect(() => {
 		let active = true
 		const loadWordCounts = async () => {
-			const results = await Promise.all(notePaths.map(async (path) => {
-				const content = await readDocumentContent(path)
-				return content === null ? null : [path, countWords(content)] as const
-			}))
-			if (active) {
-				setLoadedWordCounts((current) => ({
-					...current,
-					...Object.fromEntries(results.filter((item) => item !== null)),
+			try {
+				const results = await Promise.all(notePaths.map(async (path) => {
+					const content = await readDocumentContent(path)
+					return content === null ? null : [path, countWords(content)] as const
 				}))
+				if (active) {
+					setLoadedWordCounts((current) => ({
+						...current,
+						...Object.fromEntries(results.filter((item) => item !== null)),
+					}))
+				}
+			} catch (error) {
+				console.error("Failed to load writing activity word counts:", error)
 			}
 		}
 		void loadWordCounts()
