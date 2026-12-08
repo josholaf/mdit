@@ -21,7 +21,7 @@ import {
 	X,
 } from "lucide-react"
 import { motion } from "motion/react"
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { useResizablePanel } from "@/hooks/use-resizable-panel"
 import { useDesktopRuntime, useDocumentState, useWindowState, useWorkspaceState } from "@/state"
 import { countWords, todayKey } from "@/state/workspace/settings"
@@ -318,8 +318,10 @@ function EntriesToday() {
 	const writingEntries = useWorkspaceState((s) => s.writingEntries)
 	const openDocuments = useDocumentState((s) => s.openDocuments)
 	const openTab = useDesktopRuntime().documents.commands.openTab
+	const readDocumentContent = useDesktopRuntime().workspace.commands.readDocumentContent
+	const [loadedWordCounts, setLoadedWordCounts] = useState<Record<string, number>>({})
 
-	const notes = useMemo(() => {
+	const notePaths = useMemo(() => {
 		const today = new Date()
 		const notes = { all: new Set<string>(), today: new Set<string>() }
 		collectNotes(entries, today, notes)
@@ -327,11 +329,34 @@ function EntriesToday() {
 		for (const [path, day] of Object.entries(writingEntries)) {
 			if (day === key && notes.all.has(path)) notes.today.add(path)
 		}
-		return [...notes.today].sort().map((path) => {
-			const document = openDocuments.find((item) => item.path === path)
-			return { path, words: document ? countWords(document.content) : null }
-		})
-	}, [entries, openDocuments, writingEntries])
+		return [...notes.today].sort()
+	}, [entries, writingEntries])
+
+	useEffect(() => {
+		let active = true
+		const loadWordCounts = async () => {
+			const results = await Promise.all(notePaths.map(async (path) => {
+				const content = await readDocumentContent(path)
+				return content === null ? null : [path, countWords(content)] as const
+			}))
+			if (active) {
+				setLoadedWordCounts((current) => ({
+					...current,
+					...Object.fromEntries(results.filter((item) => item !== null)),
+				}))
+			}
+		}
+		void loadWordCounts()
+		return () => { active = false }
+	}, [notePaths, readDocumentContent])
+
+	const notes = notePaths.map((path) => {
+		const document = openDocuments.find((item) => item.path === path)
+		return {
+			path,
+			words: document ? countWords(document.content) : loadedWordCounts[path] ?? null,
+		}
+	})
 
 	return (
 		<div className="rounded-lg border bg-muted/30">
