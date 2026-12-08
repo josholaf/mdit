@@ -4,11 +4,12 @@ import {
 	type LocalMutationTarget,
 } from "@mdit/local-fs-origin"
 import { createState } from "../create-state"
-import { countWords, todayKey } from "./settings"
 import { createWorkspaceExplorerCommands } from "./explorer-commands"
 import { createWorkspaceFileCommands } from "./file-commands"
 import {
+	countWords,
 	readOpenedFileSettings,
+	todayKey,
 	type WorkspaceSettingsRepository,
 } from "./settings"
 import { createWorkspaceTreeProjection } from "./tree-projection"
