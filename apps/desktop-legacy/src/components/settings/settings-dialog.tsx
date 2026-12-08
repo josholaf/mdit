@@ -11,10 +11,12 @@ import { PreferencesTab } from "./preferences/preferences-tab"
 import { SettingsNavigation } from "./settings-navigation"
 import { coerceSettingsTab } from "./settings-tabs"
 import { SyncTab } from "./sync/sync-tab"
+import { FeedbackTab } from "./feedback/feedback-tab"
 
 const SETTINGS_TAB_COMPONENTS: Record<SettingsTab, ComponentType> = {
 	preferences: PreferencesTab,
 	hotkeys: HotkeysTab,
+	feedback: FeedbackTab,
 	ai: AITab,
 	sync: SyncTab,
 	indexing: IndexingTab,
