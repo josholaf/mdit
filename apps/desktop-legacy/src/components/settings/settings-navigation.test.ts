@@ -5,13 +5,13 @@ describe("settings navigation", () => {
 	it("does not expose a license tab when a workspace is open", () => {
 		const tabs = getSettingsSections(true).flatMap((section) => section.tabs)
 
-		expect(tabs).toEqual(["preferences", "sync", "indexing", "ai", "hotkeys"])
+		expect(tabs).toEqual(["preferences", "sync", "indexing", "ai", "hotkeys", "feedback"])
 		expect(tabs).not.toContain("license")
 	})
 
 	it("keeps workspace-only tabs hidden without a workspace", () => {
 		const tabs = getSettingsSections(false).flatMap((section) => section.tabs)
 
-		expect(tabs).toEqual(["preferences", "ai", "hotkeys"])
+		expect(tabs).toEqual(["preferences", "ai", "hotkeys", "feedback"])
 	})
 })
