@@ -23,9 +23,8 @@ import {
 import { motion } from "motion/react"
 import { useMemo, useState } from "react"
 import { useResizablePanel } from "@/hooks/use-resizable-panel"
-import { useDesktopRuntime, useWindowState, useWorkspaceState } from "@/state"
+import { useDesktopRuntime, useDocumentState, useWindowState, useWorkspaceState } from "@/state"
 import { countWords, todayKey } from "@/state/workspace/settings"
-import { useDocumentState } from "@/state"
 import type { WorkspaceEntry } from "@/state/workspace/types"
 
 const DAILY_WORD_GOAL = 500
@@ -328,8 +327,11 @@ function EntriesToday() {
 		for (const [path, day] of Object.entries(writingEntries)) {
 			if (day === key && notes.all.has(path)) notes.today.add(path)
 		}
-		return [...notes.today].sort()
-	}, [entries, writingEntries])
+		return [...notes.today].sort().map((path) => {
+			const document = openDocuments.find((item) => item.path === path)
+			return { path, words: document ? countWords(document.content) : null }
+		})
+	}, [entries, openDocuments, writingEntries])
 
 	return (
 		<div className="rounded-lg border bg-muted/30">
@@ -344,15 +346,18 @@ function EntriesToday() {
 				) : (
 					notes.map((path) => (
 						<button
-							key={path}
+							key={path.path}
 							type="button"
 							className="flex items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent"
-							onClick={() => openTab(path)}
-							title={path}
+							onClick={() => openTab(path.path)}
+							title={path.path}
 						>
 							<FileText className="size-4 shrink-0 text-muted-foreground" />
 							<span className="truncate">
-								{path.split(/[\\/]/).pop()?.replace(/\.md$/i, "")}
+								{path.path.split(/[\\/]/).pop()?.replace(/\.md$/i, "")}
+							</span>
+							<span className="ml-auto shrink-0 text-xs text-muted-foreground tabular-nums">
+								{path.words === null ? "Open to count" : `${path.words.toLocaleString()} words`}
 							</span>
 						</button>
 					))
