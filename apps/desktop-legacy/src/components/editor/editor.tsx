@@ -27,6 +27,7 @@ import type { OpenDocument } from "@/state/documents/types"
 import { isMac } from "@/utils/platform"
 import { DocumentConflictNotice } from "./document-conflict-notice"
 import { Header } from "./header/header"
+import { OutlinePanel } from "./outline-panel"
 import { useCommandMenuSelectionRestore } from "./hooks/use-command-menu-selection-restore"
 import { useExternalImageDrop } from "./hooks/use-external-image-drop"
 import {
@@ -396,7 +397,9 @@ function EditorContent({
 					discardDraft={() => discardDocumentChanges(documentId)}
 				/>
 			)}
-			<EditorSurface
+			<div className="flex min-h-0 flex-1">
+				<div className="min-w-0 flex-1">
+				<EditorSurface
 				editor={editor}
 				containerClassName="min-h-0 flex-1"
 				contentClassName={
@@ -410,7 +413,10 @@ function EditorContent({
 				}}
 				onKeyDown={handleTypingDetection}
 				onBlur={requestSave}
-			/>
+				/>
+				</div>
+				<OutlinePanel root={editorContainerRef.current} />
+			</div>
 		</div>
 	)
 }
