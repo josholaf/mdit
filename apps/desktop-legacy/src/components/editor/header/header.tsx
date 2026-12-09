@@ -4,8 +4,9 @@ import { CalendarToggleButton } from "@/components/calendar/writing-heatmap-pane
 import { WindowPinButton } from "@/components/quick-note/window-pin-button"
 import { useCurrentWindowLabel } from "@/hooks/use-current-window-label"
 import { useIsFullscreen } from "@/hooks/use-is-fullscreen"
-import { useDocumentState, useWindowState, useWorkspaceState } from "@/state"
+import { useDesktopRuntime, useDocumentState, useWindowState, useWorkspaceState } from "@/state"
 
+import { FocusIcon } from "lucide-react"
 import { isMac } from "@/utils/platform"
 import { Breadcrumbs } from "./breadcrumbs"
 import { HistoryNavigation } from "./history-navigation"
@@ -31,6 +32,7 @@ export function Header({
 		})),
 	)
 	const tabCount = useDocumentState((s) => s.tabs.length)
+	const toggleFocusMode = useDesktopRuntime().window.commands.toggleFocusMode
 	const isCollectionViewOpen = currentCollectionPath !== null
 	const isFullscreen = useIsFullscreen()
 	const windowLabel = useCurrentWindowLabel()
@@ -64,6 +66,11 @@ export function Header({
 			>
 				{showEditorNavigation && <TabStrip />}
 				<div className="flex items-center gap-0.5 ml-auto">
+					{showEditorNavigation && tabCount > 0 && (
+						<button type="button" onClick={toggleFocusMode} title="Toggle focus and typewriter mode" aria-label="Toggle focus and typewriter mode" className="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
+							<FocusIcon className="size-4" aria-hidden />
+						</button>
+					)}
 					{showPin && <WindowPinButton />}
 					{workspacePath && <CalendarToggleButton />}
 					{!showEditorNavigation && showInfoButton && <InfoButton />}
