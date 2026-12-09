@@ -186,6 +186,7 @@ function EditorContent({
 	const isFocusMode = useWindowState((state) => state.isFocusMode)
 	const workspacePath = useWorkspaceState((state) => state.workspacePath)
 	const editorContainerRef = useRef<HTMLDivElement | null>(null)
+	const [outlineRoot, setOutlineRoot] = useState<HTMLDivElement | null>(null)
 	const requestSave = useCallback(() => {
 		void requestDocumentSave(documentId)
 	}, [documentId, requestDocumentSave])
@@ -385,7 +386,10 @@ function EditorContent({
 
 	return (
 		<div
-			ref={editorContainerRef}
+			ref={(node) => {
+				editorContainerRef.current = node
+					setOutlineRoot(node)
+			}}
 			className={`flex h-full flex-col overflow-hidden ${isExternalDropOver ? "bg-accent/20" : ""}`}
 			data-editor-scroll-root
 			onMouseDownCapture={handleEditorMouseDownCapture}
@@ -415,7 +419,7 @@ function EditorContent({
 				onBlur={requestSave}
 				/>
 				</div>
-				<OutlinePanel root={editorContainerRef.current} />
+				<OutlinePanel root={outlineRoot} />
 			</div>
 		</div>
 	)
