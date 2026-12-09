@@ -156,6 +156,10 @@ export function createWindowState(
 					state.update({ isFocusMode: true })
 				}
 			},
+			toggleFocusMode: () => {
+				typingCount = 0
+				state.update(({ isFocusMode }) => ({ isFocusMode: !isFocusMode }))
+			},
 			resetFocusMode: () => {
 				if (!state.getSnapshot().isFocusMode) return
 				typingCount = 0
