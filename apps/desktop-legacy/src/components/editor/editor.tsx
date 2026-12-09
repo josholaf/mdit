@@ -180,7 +180,7 @@ function EditorContent({
 		setTabHistorySelectionProvider,
 		consumeTabPendingHistorySelectionRestore,
 	} = runtime.documents.commands
-	const { resetFocusMode } = runtime.window.commands
+	const { toggleFocusMode } = runtime.window.commands
 	const { recordWritingActivity } = runtime.workspace.commands
 	const isFocusMode = useWindowState((state) => state.isFocusMode)
 	const workspacePath = useWorkspaceState((state) => state.workspacePath)
@@ -322,21 +322,6 @@ function EditorContent({
 		requestSave,
 	])
 
-	useEffect(() => {
-		if (!active) {
-			return
-		}
-
-		const handleMouseMove = () => {
-			resetFocusMode()
-		}
-
-		window.addEventListener("mousemove", handleMouseMove)
-		return () => {
-			window.removeEventListener("mousemove", handleMouseMove)
-		}
-	}, [active, resetFocusMode])
-
 	useCommandMenuSelectionRestore(editor, active)
 
 	const { isExternalDropOver } = useExternalImageDrop(
@@ -357,9 +342,16 @@ function EditorContent({
 				event.key === "Enter"
 			) {
 				onTypingProgress()
+				if (isFocusMode) {
+					window.requestAnimationFrame(() => {
+						const anchor = window.getSelection()?.anchorNode
+						const target = anchor instanceof HTMLElement ? anchor : anchor?.parentElement
+						target?.closest<HTMLElement>('[data-slate-node="element"]')?.scrollIntoView({ behavior: "smooth", block: "center" })
+					})
+				}
 			}
 		},
-		[onTypingProgress],
+		[isFocusMode, onTypingProgress],
 	)
 
 	const handleEditorMouseDownCapture = useCallback(
@@ -389,6 +381,11 @@ function EditorContent({
 			data-editor-scroll-root
 			onMouseDownCapture={handleEditorMouseDownCapture}
 		>
+			{isFocusMode && (
+				<button type="button" onClick={toggleFocusMode} title="Exit focus mode" aria-label="Exit focus mode" className="absolute right-4 top-4 z-20 inline-flex size-9 items-center justify-center rounded-lg border border-border bg-background/90 text-muted-foreground shadow-sm backdrop-blur transition-colors hover:bg-muted hover:text-foreground">
+					<FocusIcon className="size-4" aria-hidden />
+				</button>
+			)}
 			{conflictType && (
 				<DocumentConflictNotice
 					type={conflictType}
