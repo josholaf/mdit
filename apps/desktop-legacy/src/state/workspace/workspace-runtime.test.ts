@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest"
+import { todayKey } from "./settings"
 import {
 	createWorkspaceRuntime,
 	type WorkspaceRuntimeDependencies,
 } from "./workspace-runtime"
-import { todayKey } from "./settings"
 
 const makeDocumentCommands = (
 	closeAllTabs = async () => true,
@@ -71,7 +71,10 @@ describe("workspace runtime", () => {
 		await runtime.commands.setWorkspace("/vault")
 
 		runtime.commands.recordWritingActivity("/vault/note.md", "First word.")
-		runtime.commands.recordWritingActivity("/vault/note.md", "First word. Second word.")
+		runtime.commands.recordWritingActivity(
+			"/vault/note.md",
+			"First word. Second word.",
+		)
 
 		const day = todayKey()
 		expect(runtime.getSnapshot().writingActivity[day]).toBe(1)

@@ -134,9 +134,11 @@ export function createWorkspaceRuntime({
 			writingActivity: nextActivity,
 			writingEntries: { ...writingEntries, [path]: day },
 		})
-		void settings.saveSettings(workspacePath, { writingActivity: nextActivity }).catch((error) => {
-			console.error("Failed to save writing activity:", error)
-		})
+		void settings
+			.saveSettings(workspacePath, { writingActivity: nextActivity })
+			.catch((error) => {
+				console.error("Failed to save writing activity:", error)
+			})
 	}
 
 	const runTransition = (work: () => Promise<void>) => {
@@ -357,7 +359,8 @@ export function createWorkspaceRuntime({
 		commands: {
 			...fileCommands,
 			getEntryByPath: tree.getEntryByPath,
-			readDocumentContent: async (path: string) => (await readDocument(path))?.content ?? null,
+			readDocumentContent: async (path: string) =>
+				(await readDocument(path))?.content ?? null,
 			refreshWorkspaceEntries: tree.refreshWorkspaceEntries,
 			updateEntryModifiedDate: tree.updateEntryModifiedDate,
 			recordWritingActivity,

@@ -14,16 +14,21 @@ import {
 	subWeeks,
 } from "date-fns"
 import {
-	NotebookPen,
 	ChevronLeft,
 	ChevronRight,
 	FileText,
+	NotebookPen,
 	X,
 } from "lucide-react"
 import { motion } from "motion/react"
 import { useEffect, useMemo, useState } from "react"
 import { useResizablePanel } from "@/hooks/use-resizable-panel"
-import { useDesktopRuntime, useDocumentState, useWindowState, useWorkspaceState } from "@/state"
+import {
+	useDesktopRuntime,
+	useDocumentState,
+	useWindowState,
+	useWorkspaceState,
+} from "@/state"
 import { countWords, todayKey } from "@/state/workspace/settings"
 import type { WorkspaceEntry } from "@/state/workspace/types"
 
@@ -318,8 +323,11 @@ function EntriesToday() {
 	const writingEntries = useWorkspaceState((s) => s.writingEntries)
 	const openDocuments = useDocumentState((s) => s.openDocuments)
 	const openTab = useDesktopRuntime().documents.commands.openTab
-	const readDocumentContent = useDesktopRuntime().workspace.commands.readDocumentContent
-	const [loadedWordCounts, setLoadedWordCounts] = useState<Record<string, number>>({})
+	const readDocumentContent =
+		useDesktopRuntime().workspace.commands.readDocumentContent
+	const [loadedWordCounts, setLoadedWordCounts] = useState<
+		Record<string, number>
+	>({})
 
 	const notePaths = useMemo(() => {
 		const today = new Date()
@@ -338,10 +346,14 @@ function EntriesToday() {
 		const loadWordCounts = async () => {
 			try {
 				const paths = notePathsKey ? notePathsKey.split("\u0000") : []
-				const results = await Promise.all(paths.map(async (path) => {
-					const content = await readDocumentContent(path)
-					return content === null ? null : [path, countWords(content)] as const
-				}))
+				const results = await Promise.all(
+					paths.map(async (path) => {
+						const content = await readDocumentContent(path)
+						return content === null
+							? null
+							: ([path, countWords(content)] as const)
+					}),
+				)
 				if (active) {
 					setLoadedWordCounts((current) => ({
 						...current,
@@ -353,14 +365,18 @@ function EntriesToday() {
 			}
 		}
 		void loadWordCounts()
-		return () => { active = false }
+		return () => {
+			active = false
+		}
 	}, [notePathsKey, readDocumentContent])
 
 	const notes = notePaths.map((path) => {
 		const document = openDocuments.find((item) => item.path === path)
 		return {
 			path,
-			words: document ? countWords(document.content) : loadedWordCounts[path] ?? null,
+			words: document
+				? countWords(document.content)
+				: (loadedWordCounts[path] ?? null),
 		}
 	})
 
@@ -388,7 +404,9 @@ function EntriesToday() {
 								{path.path.split(/[\\/]/).pop()?.replace(/\.md$/i, "")}
 							</span>
 							<span className="ml-auto shrink-0 text-xs text-muted-foreground tabular-nums">
-								{path.words === null ? "Open to count" : `${path.words.toLocaleString()} words`}
+								{path.words === null
+									? "Open to count"
+									: `${path.words.toLocaleString()} words`}
 							</span>
 						</button>
 					))
