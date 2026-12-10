@@ -312,9 +312,16 @@ export function FileExplorer() {
 			]),
 		])
 		requestAnimationFrame(() => {
-			document.getElementById(activeTabPath)?.scrollIntoView({ block: "nearest" })
+			document
+				.getElementById(activeTabPath)
+				?.scrollIntoView({ block: "nearest" })
 		})
-	}, [activeTabPath, expandedDirectories, setExpandedDirectories, workspacePath])
+	}, [
+		activeTabPath,
+		expandedDirectories,
+		setExpandedDirectories,
+		workspacePath,
+	])
 
 	const handleExplorerPointerDownCapture = useCallback(
 		(event: React.PointerEvent<HTMLElement>) => {
@@ -361,13 +368,16 @@ export function FileExplorer() {
 							onWorkspaceRemove={removeWorkspaceFromHistory}
 							onOpenFolderPicker={openFolderPicker}
 							onNewNote={() => {
-							if (workspacePath) void createNoteAndScroll(workspacePath, { openTab: true })
-						}}
+								if (workspacePath)
+									void createNoteAndScroll(workspacePath, { openTab: true })
+							}}
 							onNewFolder={() => {
-							if (workspacePath) beginNewFolder(workspacePath)
-						}}
+								if (workspacePath) beginNewFolder(workspacePath)
+							}}
 							onRevealActiveNote={revealActiveNote}
-							onCollapseAll={() => { void setExpandedDirectories([]) }}
+							onCollapseAll={() => {
+								void setExpandedDirectories([])
+							}}
 						/>
 						<GitSyncStatus />
 					</div>

@@ -27,9 +27,9 @@ import type { OpenDocument } from "@/state/documents/types"
 import { isMac } from "@/utils/platform"
 import { DocumentConflictNotice } from "./document-conflict-notice"
 import { Header } from "./header/header"
-import { OutlinePanel } from "./outline-panel"
 import { useCommandMenuSelectionRestore } from "./hooks/use-command-menu-selection-restore"
 import { useExternalImageDrop } from "./hooks/use-external-image-drop"
+import { OutlinePanel } from "./outline-panel"
 import {
 	createEditorKit,
 	EditorKit,
@@ -392,7 +392,7 @@ function EditorContent({
 		<div
 			ref={(node) => {
 				editorContainerRef.current = node
-					setOutlineRoot(node)
+				setOutlineRoot(node)
 			}}
 			className={`flex h-full flex-col overflow-hidden ${isExternalDropOver ? "bg-accent/20" : ""}`}
 			data-editor-scroll-root
@@ -407,21 +407,21 @@ function EditorContent({
 			)}
 			<div className="flex min-h-0 flex-1">
 				<div className="min-w-0 flex-1">
-				<EditorSurface
-				editor={editor}
-				containerClassName="min-h-0 flex-1"
-				contentClassName={
-					isFocusMode
-						? "[&_.editor-block-handle]:!opacity-0 [&_.editor-block-handle]:!pointer-events-none"
-						: undefined
-				}
-				onValueChange={() => {
-					recordDocumentEdit(documentId, sessionEpoch)
-					recordWritingActivity(path, serializeDraft())
-				}}
-				onKeyDown={handleTypingDetection}
-				onBlur={requestSave}
-				/>
+					<EditorSurface
+						editor={editor}
+						containerClassName="min-h-0 flex-1"
+						contentClassName={
+							isFocusMode
+								? "[&_.editor-block-handle]:!opacity-0 [&_.editor-block-handle]:!pointer-events-none"
+								: undefined
+						}
+						onValueChange={() => {
+							recordDocumentEdit(documentId, sessionEpoch)
+							recordWritingActivity(path, serializeDraft())
+						}}
+						onKeyDown={handleTypingDetection}
+						onBlur={requestSave}
+					/>
 				</div>
 				<OutlinePanel root={outlineRoot} />
 			</div>

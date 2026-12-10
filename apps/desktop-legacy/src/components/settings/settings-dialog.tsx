@@ -5,13 +5,13 @@ import { useDesktopRuntime, useWindowState, useWorkspaceState } from "@/state"
 import type { SettingsTab } from "@/state/window"
 
 import { AITab } from "./ai/ai-tab"
+import { FeedbackTab } from "./feedback/feedback-tab"
 import { HotkeysTab } from "./hotkeys/hotkeys-tab"
 import { IndexingTab } from "./indexing/indexing-tab"
 import { PreferencesTab } from "./preferences/preferences-tab"
 import { SettingsNavigation } from "./settings-navigation"
 import { coerceSettingsTab } from "./settings-tabs"
 import { SyncTab } from "./sync/sync-tab"
-import { FeedbackTab } from "./feedback/feedback-tab"
 
 const SETTINGS_TAB_COMPONENTS: Record<SettingsTab, ComponentType> = {
 	preferences: PreferencesTab,
