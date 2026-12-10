@@ -1,0 +1,40 @@
+name: Temporary Biome repair
+
+on:
+  push:
+    branches:
+      - fix/writing-heatmap-word-counts
+      - feat/document-outline-navigation
+
+permissions:
+  contents: write
+
+jobs:
+  biome-repair:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: pnpm/action-setup@v6
+        with:
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Apply Biome's safe fixes and formatting
+        run: pnpm lint:fix
+      - name: Commit and push fixes
+        run: |
+          if git diff --quiet; then
+            echo "No Biome fixes were needed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "chore: apply Biome lint and formatting fixes"
+          git push
