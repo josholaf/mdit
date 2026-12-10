@@ -22,7 +22,7 @@ export function OutlinePanel({ root }: { root: HTMLElement | null }) {
 					.map((element, id) => ({
 						id,
 						level: Number(element.tagName.slice(1)),
-						text: element.innerText.trim(),
+						text: element.textContent?.trim() ?? "",
 						element,
 					}))
 					.filter((item) => item.text.length > 0),
