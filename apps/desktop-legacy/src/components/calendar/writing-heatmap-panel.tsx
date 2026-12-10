@@ -14,16 +14,21 @@ import {
 	subWeeks,
 } from "date-fns"
 import {
-	NotebookPen,
 	ChevronLeft,
 	ChevronRight,
 	FileText,
+	NotebookPen,
 	X,
 } from "lucide-react"
 import { motion } from "motion/react"
 import { useMemo, useState } from "react"
 import { useResizablePanel } from "@/hooks/use-resizable-panel"
-import { useDesktopRuntime, useDocumentState, useWindowState, useWorkspaceState } from "@/state"
+import {
+	useDesktopRuntime,
+	useDocumentState,
+	useWindowState,
+	useWorkspaceState,
+} from "@/state"
 import { countWords, todayKey } from "@/state/workspace/settings"
 import type { WorkspaceEntry } from "@/state/workspace/types"
 
@@ -356,7 +361,9 @@ function EntriesToday() {
 								{path.path.split(/[\\/]/).pop()?.replace(/\.md$/i, "")}
 							</span>
 							<span className="ml-auto shrink-0 text-xs text-muted-foreground tabular-nums">
-								{path.words === null ? "Open to count" : `${path.words.toLocaleString()} words`}
+								{path.words === null
+									? "Open to count"
+									: `${path.words.toLocaleString()} words`}
 							</span>
 						</button>
 					))
