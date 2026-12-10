@@ -71,10 +71,7 @@ describe("workspace runtime", () => {
 		await runtime.commands.setWorkspace("/vault")
 
 		runtime.commands.recordWritingActivity("/vault/note.md", "First.")
-		runtime.commands.recordWritingActivity(
-			"/vault/note.md",
-			"First. Second.",
-		)
+		runtime.commands.recordWritingActivity("/vault/note.md", "First. Second.")
 
 		const day = todayKey()
 		expect(runtime.getSnapshot().writingActivity[day]).toBe(1)
