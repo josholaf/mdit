@@ -17,7 +17,6 @@ import {
 import { selectActiveTabPath } from "@/state/documents/selectors"
 import type { WorkspaceEntry } from "@/state/workspace"
 
-import { FeedbackButton } from "./feedback"
 import { useFileExplorerMenus } from "./hooks/use-context-menus"
 import { useDeleteShortcut } from "./hooks/use-delete-shortcut"
 import { useDesktopFileTree } from "./hooks/use-desktop-file-tree"
