@@ -187,10 +187,6 @@ function EditorContent({
 	const workspacePath = useWorkspaceState((state) => state.workspacePath)
 	const editorContainerRef = useRef<HTMLDivElement | null>(null)
 	const [outlineRoot, setOutlineRoot] = useState<HTMLDivElement | null>(null)
-	const setEditorContainer = useCallback((node: HTMLDivElement | null) => {
-		editorContainerRef.current = node
-		setOutlineRoot(node)
-	}, [])
 	const requestSave = useCallback(() => {
 		void requestDocumentSave(documentId)
 	}, [documentId, requestDocumentSave])
