@@ -1,6 +1,12 @@
 import { createState } from "./create-state"
 
-export type SettingsTab = "preferences" | "ai" | "sync" | "indexing" | "hotkeys" | "feedback"
+export type SettingsTab =
+	| "preferences"
+	| "ai"
+	| "sync"
+	| "indexing"
+	| "hotkeys"
+	| "feedback"
 
 export type FontScaleUpdater = number | ((current: number) => number)
 

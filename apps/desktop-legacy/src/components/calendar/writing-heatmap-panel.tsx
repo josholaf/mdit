@@ -14,16 +14,21 @@ import {
 	subWeeks,
 } from "date-fns"
 import {
-	NotebookPen,
 	ChevronLeft,
 	ChevronRight,
 	FileText,
+	NotebookPen,
 	X,
 } from "lucide-react"
 import { motion } from "motion/react"
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { useResizablePanel } from "@/hooks/use-resizable-panel"
-import { useDesktopRuntime, useDocumentState, useWindowState, useWorkspaceState } from "@/state"
+import {
+	useDesktopRuntime,
+	useDocumentState,
+	useWindowState,
+	useWorkspaceState,
+} from "@/state"
 import { countWords, todayKey } from "@/state/workspace/settings"
 import type { WorkspaceEntry } from "@/state/workspace/types"
 
@@ -240,6 +245,7 @@ function ActivityHeatmap() {
 			<div />
 			{monthLabels.map((label, index) => (
 				<div
+					// biome-ignore lint/suspicious/noArrayIndexKey: fixed week columns
 					key={index}
 					className="overflow-visible whitespace-nowrap leading-4"
 				>
@@ -317,8 +323,13 @@ function EntriesToday() {
 	const writingEntries = useWorkspaceState((s) => s.writingEntries)
 	const openDocuments = useDocumentState((s) => s.openDocuments)
 	const openTab = useDesktopRuntime().documents.commands.openTab
+	const readDocumentContent =
+		useDesktopRuntime().workspace.commands.readDocumentContent
+	const [loadedWordCounts, setLoadedWordCounts] = useState<
+		Record<string, number>
+	>({})
 
-	const notes = useMemo(() => {
+	const notePaths = useMemo(() => {
 		const today = new Date()
 		const notes = { all: new Set<string>(), today: new Set<string>() }
 		collectNotes(entries, today, notes)
@@ -326,11 +337,48 @@ function EntriesToday() {
 		for (const [path, day] of Object.entries(writingEntries)) {
 			if (day === key && notes.all.has(path)) notes.today.add(path)
 		}
-		return [...notes.today].sort().map((path) => {
-			const document = openDocuments.find((item) => item.path === path)
-			return { path, words: document ? countWords(document.content) : null }
-		})
-	}, [entries, openDocuments, writingEntries])
+		return [...notes.today].sort()
+	}, [entries, writingEntries])
+	const notePathsKey = notePaths.join("\u0000")
+
+	useEffect(() => {
+		let active = true
+		const loadWordCounts = async () => {
+			try {
+				const paths = notePathsKey ? notePathsKey.split("\u0000") : []
+				const results = await Promise.all(
+					paths.map(async (path) => {
+						const content = await readDocumentContent(path)
+						return content === null
+							? null
+							: ([path, countWords(content)] as const)
+					}),
+				)
+				if (active) {
+					setLoadedWordCounts((current) => ({
+						...current,
+						...Object.fromEntries(results.filter((item) => item !== null)),
+					}))
+				}
+			} catch (error) {
+				console.error("Failed to load writing activity word counts:", error)
+			}
+		}
+		void loadWordCounts()
+		return () => {
+			active = false
+		}
+	}, [notePathsKey, readDocumentContent])
+
+	const notes = notePaths.map((path) => {
+		const document = openDocuments.find((item) => item.path === path)
+		return {
+			path,
+			words: document
+				? countWords(document.content)
+				: (loadedWordCounts[path] ?? null),
+		}
+	})
 
 	return (
 		<div className="rounded-lg border bg-muted/30">
@@ -356,7 +404,9 @@ function EntriesToday() {
 								{path.path.split(/[\\/]/).pop()?.replace(/\.md$/i, "")}
 							</span>
 							<span className="ml-auto shrink-0 text-xs text-muted-foreground tabular-nums">
-								{path.words === null ? "Open to count" : `${path.words.toLocaleString()} words`}
+								{path.words === null
+									? "Open to count"
+									: `${path.words.toLocaleString()} words`}
 							</span>
 						</button>
 					))

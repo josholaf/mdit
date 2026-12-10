@@ -1,4 +1,8 @@
-import { FieldDescription, FieldLegend, FieldSet } from "@mdit/ui/components/field"
+import {
+	FieldDescription,
+	FieldLegend,
+	FieldSet,
+} from "@mdit/ui/components/field"
 import { FeedbackButton } from "@/components/file-explorer/feedback"
 
 export function FeedbackTab() {
@@ -7,7 +11,8 @@ export function FeedbackTab() {
 			<FieldSet>
 				<FieldLegend>Feedback</FieldLegend>
 				<FieldDescription>
-					Report a problem, suggest an improvement, or share your experience with Mdit.
+					Report a problem, suggest an improvement, or share your experience
+					with Mdit.
 				</FieldDescription>
 				<div className="mt-6">
 					<FeedbackButton />
