@@ -70,10 +70,10 @@ describe("workspace runtime", () => {
 		})
 		await runtime.commands.setWorkspace("/vault")
 
-		runtime.commands.recordWritingActivity("/vault/note.md", "First word.")
+		runtime.commands.recordWritingActivity("/vault/note.md", "First.")
 		runtime.commands.recordWritingActivity(
 			"/vault/note.md",
-			"First word. Second word.",
+			"First. Second.",
 		)
 
 		const day = todayKey()
