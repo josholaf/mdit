@@ -18,13 +18,22 @@ import {
 } from "@platejs/selection/react"
 import { IconTransform } from "@tabler/icons-react"
 import {
+	ArrowDownIcon,
+	ArrowUpIcon,
+	Code2,
 	CopyIcon,
+	EraserIcon,
 	Heading1Icon,
 	Heading2Icon,
 	Heading3Icon,
+	Heading4Icon,
+	HighlighterIcon,
+	LightbulbIcon,
+	Link2Icon,
 	LinkIcon,
 	ListIcon,
 	ListOrdered,
+	PaletteIcon,
 	Quote,
 	SparklesIcon,
 	Square,
@@ -43,6 +52,12 @@ import {
 	getListSelectionNodes,
 } from "../selection/block-selection-linked-notes"
 import { useIsTouchDevice } from "../shared/use-is-touch-device"
+import {
+	applyHighlightToBlocks,
+	canMoveBlocks,
+	getBlockLinkText,
+	moveBlocks,
+} from "./block-menu-actions"
 import { restoreFocusAfterBlockRemoval } from "./block-selection-delete"
 
 type Value = "askAI" | null
@@ -64,9 +79,11 @@ export function isNoteTitleContextMenuTarget(
 
 export function BlockContextMenu({
 	children,
+	getBlockLinkTarget,
 	onCreateLinkedNotesFromListItems,
 }: {
 	children: React.ReactNode
+	getBlockLinkTarget?: () => string | null
 	onCreateLinkedNotesFromListItems?: CreateLinkedNotesFromListItemsHandler
 }) {
 	const { api, editor } = useEditorPlugin(BlockMenuPlugin)
@@ -247,15 +264,49 @@ export function BlockContextMenu({
 		}
 	}, [editor, onCreateLinkedNotesFromListItems, readOnly, selectedListNodes])
 
+	const selectedPaths = selectedNodes.map(([, path]) => path)
+	const blockLinkTarget = getBlockLinkTarget?.() ?? null
+
+	const handleCopyBlockLink = useCallback(async () => {
+		if (!blockLinkTarget) return
+		const text = getBlockLinkText(
+			editor as never,
+			blockLinkTarget,
+			selectedPaths,
+		)
+		try {
+			await navigator.clipboard.writeText(text)
+		} catch {
+			// Clipboard unavailable; leave the selection untouched.
+		}
+	}, [blockLinkTarget, editor, selectedPaths])
+
+	const handleMoveBlocks = useCallback(
+		(direction: "up" | "down") => {
+			moveBlocks(editor as never, selectedPaths, direction)
+		},
+		[editor, selectedPaths],
+	)
+
+	const handleHighlight = useCallback(
+		(highlighted: boolean) => {
+			applyHighlightToBlocks(editor as never, selectedPaths, highlighted)
+		},
+		[editor, selectedPaths],
+	)
+
 	const turnIntoItems = [
-		{ key: KEYS.p, icon: TypeIcon, label: "Paragraph" },
+		{ key: KEYS.p, icon: TypeIcon, label: "Text" },
 		{ key: KEYS.h1, icon: Heading1Icon, label: "Heading 1" },
 		{ key: KEYS.h2, icon: Heading2Icon, label: "Heading 2" },
 		{ key: KEYS.h3, icon: Heading3Icon, label: "Heading 3" },
-		{ key: KEYS.blockquote, icon: Quote, label: "Blockquote" },
+		{ key: KEYS.h4, icon: Heading4Icon, label: "Heading 4" },
 		{ key: KEYS.ul, icon: ListIcon, label: "Bulleted list" },
 		{ key: KEYS.ol, icon: ListOrdered, label: "Numbered list" },
-		{ key: KEYS.listTodo, icon: Square, label: "Todo list" },
+		{ key: KEYS.listTodo, icon: Square, label: "To-do list" },
+		{ key: KEYS.codeBlock, icon: Code2, label: "Code" },
+		{ key: KEYS.blockquote, icon: Quote, label: "Quote" },
+		{ key: KEYS.callout, icon: LightbulbIcon, label: "Callout" },
 	]
 
 	if (isTouch) {
@@ -329,14 +380,39 @@ export function BlockContextMenu({
 				}}
 			>
 				<ContextMenuGroup>
-					<ContextMenuItem
-						onClick={() => {
-							setValue("askAI")
-						}}
-					>
-						<SparklesIcon /> Ask AI
-						<ContextMenuShortcut>⌘J</ContextMenuShortcut>
-					</ContextMenuItem>
+					<ContextMenuSub>
+						<ContextMenuSubTrigger>
+							<IconTransform />
+							Turn into
+						</ContextMenuSubTrigger>
+						<ContextMenuSubContent className="w-48">
+							{turnIntoItems.map(({ key, icon: Icon, label }) => (
+								<ContextMenuItem key={key} onClick={() => handleTurnInto(key)}>
+									<Icon /> {label}
+								</ContextMenuItem>
+							))}
+						</ContextMenuSubContent>
+					</ContextMenuSub>
+					<ContextMenuSub>
+						<ContextMenuSubTrigger>
+							<PaletteIcon />
+							Color
+						</ContextMenuSubTrigger>
+						<ContextMenuSubContent className="w-48">
+							<ContextMenuItem onClick={() => handleHighlight(true)}>
+								<HighlighterIcon /> Highlight
+							</ContextMenuItem>
+							<ContextMenuItem onClick={() => handleHighlight(false)}>
+								<EraserIcon /> Default
+							</ContextMenuItem>
+						</ContextMenuSubContent>
+					</ContextMenuSub>
+					<ContextMenuSeparator />
+					{blockLinkTarget && (
+						<ContextMenuItem onClick={() => void handleCopyBlockLink()}>
+							<Link2Icon /> Copy link to block
+						</ContextMenuItem>
+					)}
 					<ContextMenuItem
 						onClick={() => {
 							editor
@@ -346,6 +422,18 @@ export function BlockContextMenu({
 					>
 						<CopyIcon /> Duplicate
 						<ContextMenuShortcut>⌘D</ContextMenuShortcut>
+					</ContextMenuItem>
+					<ContextMenuItem
+						disabled={!canMoveBlocks(editor as never, selectedPaths, "up")}
+						onClick={() => handleMoveBlocks("up")}
+					>
+						<ArrowUpIcon /> Move up
+					</ContextMenuItem>
+					<ContextMenuItem
+						disabled={!canMoveBlocks(editor as never, selectedPaths, "down")}
+						onClick={() => handleMoveBlocks("down")}
+					>
+						<ArrowDownIcon /> Move down
 					</ContextMenuItem>
 					<ContextMenuItem
 						onClick={() => {
@@ -380,19 +468,14 @@ export function BlockContextMenu({
 							{createLinkedNotesLabel}
 						</ContextMenuItem>
 					)}
-					<ContextMenuSub>
-						<ContextMenuSubTrigger>
-							<IconTransform />
-							Turn into
-						</ContextMenuSubTrigger>
-						<ContextMenuSubContent className="w-48">
-							{turnIntoItems.map(({ key, icon: Icon, label }) => (
-								<ContextMenuItem key={key} onClick={() => handleTurnInto(key)}>
-									<Icon /> {label}
-								</ContextMenuItem>
-							))}
-						</ContextMenuSubContent>
-					</ContextMenuSub>
+					<ContextMenuItem
+						onClick={() => {
+							setValue("askAI")
+						}}
+					>
+						<SparklesIcon /> Ask AI
+						<ContextMenuShortcut>⌘J</ContextMenuShortcut>
+					</ContextMenuItem>
 				</ContextMenuGroup>
 			</ContextMenuContent>
 		</ContextMenu>

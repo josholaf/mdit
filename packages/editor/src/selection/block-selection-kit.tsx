@@ -11,6 +11,7 @@ import type { CreateLinkedNotesFromListItemsHandler } from "./block-selection-li
 
 export type BlockSelectionHostDeps = {
 	createLinkedNotesFromListItems?: CreateLinkedNotesFromListItemsHandler
+	getBlockLinkTarget?: () => string | null
 }
 
 export type BlockSelectionKitOptions = {
@@ -48,6 +49,7 @@ export const createBlockSelectionKit = (
 		render: {
 			aboveEditable: (props: { children?: ReactNode }) => (
 				<BlockContextMenu
+					getBlockLinkTarget={options.host?.getBlockLinkTarget}
 					onCreateLinkedNotesFromListItems={
 						options.host?.createLinkedNotesFromListItems
 					}

@@ -1,6 +1,7 @@
 import {
 	BoldPlugin,
 	CodePlugin,
+	HighlightPlugin,
 	ItalicPlugin,
 	KbdPlugin,
 	StrikethroughPlugin,
@@ -9,6 +10,7 @@ import {
 	UnderlinePlugin,
 } from "@platejs/basic-nodes/react"
 import { CodeLeaf } from "../code/node-code"
+import { HighlightLeaf } from "../code/node-highlight"
 import { KbdLeaf } from "../code/node-kbd"
 
 export const BasicMarksKit = [
@@ -29,4 +31,5 @@ export const BasicMarksKit = [
 		shortcuts: { toggle: { keys: "mod+period" } },
 	}),
 	KbdPlugin.withComponent(KbdLeaf),
+	HighlightPlugin.withComponent(HighlightLeaf),
 ]

@@ -54,6 +54,14 @@ export const createDesktopBlockSelectionHost = (
 	}
 
 	return {
+		getBlockLinkTarget: () => {
+			const workspacePath = deps.getWorkspacePath()
+			const currentTabPath = deps.getCurrentTabPath()
+			if (!workspacePath || !currentTabPath) {
+				return null
+			}
+			return toWikiTargetFromAbsolutePath(workspacePath, currentTabPath)
+		},
 		createLinkedNotesFromListItems: async (items) => {
 			if (items.length === 0) {
 				return []

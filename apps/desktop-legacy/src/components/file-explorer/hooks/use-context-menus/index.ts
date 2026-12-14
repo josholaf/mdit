@@ -1,4 +1,5 @@
 import { normalizePathSeparators } from "@mdit/utils/path-utils"
+import { dirname } from "pathe"
 import { type MouseEvent, useCallback } from "react"
 import { useDesktopRuntime } from "@/state"
 import type { WorkspaceEntry } from "@/state/workspace"
@@ -25,12 +26,25 @@ export const useFileExplorerMenus = ({
 	lookupEntryByPath,
 	entries,
 	pinnedDirectories,
-	pinDirectory,
-	unpinDirectory,
+	favoriteEntry,
+	unfavoriteEntry,
+	moveEntry,
 }: UseFileExplorerMenusProps) => {
 	const { openImageEdit, openIconPicker } = useDesktopRuntime().window.commands
 	const copyEntry = useDesktopRuntime().workspace.commands.copyEntry
-	const openTabInNewTab = useDesktopRuntime().documents.commands.openTabInNewTab
+	const { openTabInNewTab, flushDocumentsUnderPaths } =
+		useDesktopRuntime().documents.commands
+
+	const duplicateEntry = useCallback(
+		async (sourcePath: string) => {
+			const flushed = await flushDocumentsUnderPaths([sourcePath]).catch(
+				() => false,
+			)
+			if (!flushed) return null
+			return copyEntry(sourcePath, dirname(sourcePath))
+		},
+		[copyEntry, flushDocumentsUnderPaths],
+	)
 
 	const showEntryMenu = useCallback(
 		async (entry: WorkspaceEntry, selectionPaths: string[]) => {
@@ -49,6 +63,12 @@ export const useFileExplorerMenus = ({
 				openImageEdit,
 				openIconPicker,
 				workspacePath,
+				entries,
+				moveEntry,
+				duplicateEntry,
+				pinnedDirectories,
+				favoriteEntry,
+				unfavoriteEntry,
 			})
 		},
 		[
@@ -64,6 +84,12 @@ export const useFileExplorerMenus = ({
 			openImageEdit,
 			openIconPicker,
 			workspacePath,
+			entries,
+			moveEntry,
+			duplicateEntry,
+			pinnedDirectories,
+			favoriteEntry,
+			unfavoriteEntry,
 		],
 	)
 
@@ -79,9 +105,12 @@ export const useFileExplorerMenus = ({
 				hasLockedPathConflict,
 				openIconPicker,
 				workspacePath,
+				entries,
+				moveEntry,
+				duplicateEntry,
 				pinnedDirectories,
-				pinDirectory,
-				unpinDirectory,
+				favoriteEntry,
+				unfavoriteEntry,
 				copyEntry,
 			})
 		},
@@ -93,9 +122,12 @@ export const useFileExplorerMenus = ({
 			hasLockedPathConflict,
 			openIconPicker,
 			workspacePath,
+			entries,
+			moveEntry,
+			duplicateEntry,
 			pinnedDirectories,
-			pinDirectory,
-			unpinDirectory,
+			favoriteEntry,
+			unfavoriteEntry,
 			copyEntry,
 		],
 	)

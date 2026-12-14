@@ -78,6 +78,15 @@ const collectDirectories = (entries: WorkspaceEntry[], paths: Set<string>) => {
 	}
 }
 
+const collectEntryPaths = (entries: WorkspaceEntry[], paths: Set<string>) => {
+	for (const entry of entries) {
+		paths.add(normalizePathSeparators(entry.path))
+		if (entry.isDirectory) {
+			collectEntryPaths(entry.children ?? [], paths)
+		}
+	}
+}
+
 const replaceSubtrees = (
 	entries: WorkspaceEntry[],
 	subtrees: ReadonlyMap<string, WorkspaceEntry[]>,
@@ -203,6 +212,8 @@ export function createWorkspaceTreeProjection({
 			: previous
 		const validDirectories = new Set<string>()
 		collectDirectories(entries, validDirectories)
+		const validEntryPaths = new Set<string>()
+		collectEntryPaths(entries, validEntryPaths)
 		const next = {
 			entries,
 			expandedDirectories: storedDirectories.expandedDirectories.filter(
@@ -211,7 +222,7 @@ export function createWorkspaceTreeProjection({
 			pinnedDirectories: storedDirectories.pinnedDirectories.filter(
 				(path) =>
 					path === normalizePathSeparators(workspacePath) ||
-					validDirectories.has(path),
+					validEntryPaths.has(path),
 			),
 			entryIcons: storedDirectories.entryIcons,
 			vaultIcon: storedDirectories.vaultIcon,

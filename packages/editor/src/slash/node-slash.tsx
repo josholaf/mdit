@@ -1,3 +1,4 @@
+import { useComboboxContext } from "@ariakit/react"
 import { AIChatPlugin } from "@platejs/ai/react"
 import { EmojiInputPlugin } from "@platejs/emoji/react"
 import {
@@ -45,6 +46,7 @@ import {
 } from "../shared/inline-combobox"
 import {
 	getSlashInputCancelBehavior,
+	getSlashItemScore,
 	type SlashInputElement as SlashInputNode,
 } from "../slash/slash-input"
 import type { SlashHostDeps } from "../slash/slash-kit-types"
@@ -188,7 +190,17 @@ function createSlashGroups(host: SlashHostDeps): Group[] {
 				},
 				{
 					icon: <Square />,
-					keywords: ["checklist", "task", "checkbox", "[]", "ㅌ", "툳", "투두"],
+					keywords: [
+						"checklist",
+						"task",
+						"tasks",
+						"todo",
+						"checkbox",
+						"[]",
+						"ㅌ",
+						"툳",
+						"투두",
+					],
 					label: "To-do list",
 					value: KEYS.listTodo,
 				},
@@ -377,6 +389,82 @@ function createSlashGroups(host: SlashHostDeps): Group[] {
 	return groups
 }
 
+function SlashGroups({
+	groups,
+	editor,
+	isAtBlockStart,
+	shouldReuseCurrentBlock,
+}: {
+	groups: Group[]
+	editor: PlateEditor
+	isAtBlockStart: boolean
+	shouldReuseCurrentBlock: (type: string) => boolean
+}) {
+	const store = useComboboxContext()!
+	const search = (store.useState("value") as string | undefined) ?? ""
+
+	const rankedGroups = groups
+		.filter(({ shouldHide, group }) => {
+			if (!isAtBlockStart && group !== "Inline") {
+				return false
+			}
+			return !shouldHide?.(editor)
+		})
+		.map((group) => {
+			const items = [...group.items].sort(
+				(a, b) =>
+					getSlashItemScore({ ...a, group: group.group }, search) -
+					getSlashItemScore({ ...b, group: group.group }, search),
+			)
+			return {
+				...group,
+				items,
+				score: Math.min(
+					...items.map((item) =>
+						getSlashItemScore({ ...item, group: group.group }, search),
+					),
+				),
+			}
+		})
+		.sort((a, b) => a.score - b.score)
+
+	return (
+		<>
+			{rankedGroups.map(({ group, items }) => (
+				<InlineComboboxGroup key={group}>
+					<InlineComboboxGroupLabel>{group}</InlineComboboxGroupLabel>
+
+					{items.map(
+						({ focusEditor, icon, keywords, label, value, onSelect }) => (
+							<InlineComboboxItem
+								key={value}
+								value={value}
+								onClick={() => {
+									if (
+										group === "Basic blocks" &&
+										shouldReuseCurrentBlock(value)
+									) {
+										return
+									}
+
+									void onSelect(editor, value)
+								}}
+								label={label}
+								focusEditor={focusEditor}
+								group={group}
+								keywords={keywords}
+							>
+								<div className="mr-2 text-muted-foreground">{icon}</div>
+								{label ?? value}
+							</InlineComboboxItem>
+						),
+					)}
+				</InlineComboboxGroup>
+			))}
+		</>
+	)
+}
+
 export const createSlashInputElement = (
 	host: SlashHostDeps = {},
 ): NodeComponent => {
@@ -447,56 +535,12 @@ export const createSlashInputElement = (
 					<InlineComboboxContent gutter={4}>
 						<InlineComboboxEmpty>No results</InlineComboboxEmpty>
 
-						{groups
-							.filter(({ shouldHide, group }) => {
-								if (!isAtBlockStart && group !== "Inline") {
-									return false
-								}
-								return !shouldHide?.(editor)
-							})
-							.map(({ group, items }) => {
-								return (
-									<InlineComboboxGroup key={group}>
-										<InlineComboboxGroupLabel>{group}</InlineComboboxGroupLabel>
-
-										{items.map(
-											({
-												focusEditor,
-												icon,
-												keywords,
-												label,
-												value,
-												onSelect,
-											}) => (
-												<InlineComboboxItem
-													key={value}
-													value={value}
-													onClick={() => {
-														if (
-															group === "Basic blocks" &&
-															shouldReuseCurrentBlock(value)
-														) {
-															return
-														}
-
-														void onSelect(editor, value)
-													}}
-													label={label}
-													focusEditor={focusEditor}
-													group={group}
-													keywords={keywords}
-												>
-													<div className="mr-2 text-muted-foreground">
-														{icon}
-													</div>
-													{label ?? value}
-												</InlineComboboxItem>
-											),
-										)}
-									</InlineComboboxGroup>
-								)
-							})
-							.filter(Boolean)}
+						<SlashGroups
+							groups={groups}
+							editor={editor}
+							isAtBlockStart={isAtBlockStart}
+							shouldReuseCurrentBlock={shouldReuseCurrentBlock}
+						/>
 					</InlineComboboxContent>
 				</InlineCombobox>
 

@@ -200,14 +200,21 @@ const InlineCombobox = ({
 
 	/**
 	 * If there is no active ID and the list of items changes, select the first
-	 * item.
+	 * item. When the search text changes, always re-select the first item so
+	 * the best match is highlighted instead of a stale, now-hidden row.
 	 */
+	const previousValueRef = useRef(value)
 	useEffect(() => {
 		if (items.length === 0) return
+		if (previousValueRef.current !== value) {
+			previousValueRef.current = value
+			store.setActiveId(store.first())
+			return
+		}
 		if (!store.getState().activeId) {
 			store.setActiveId(store.first())
 		}
-	}, [items, store])
+	}, [items, store, value])
 
 	return (
 		<span contentEditable={false}>
@@ -316,6 +323,13 @@ const InlineComboboxContent: typeof ComboboxPopover = ({
 }) => {
 	const { containerRef } = useContext(InlineComboboxContext)
 	const store = useComboboxContext()!
+	const search = store.useState("value") as string | undefined
+	const popoverRef = useRef<HTMLDivElement | null>(null)
+
+	useEffect(() => {
+		popoverRef.current?.scrollTo({ top: 0 })
+	}, [search])
+
 	const currentPlacement = store.useState("currentPlacement")
 	const side = currentPlacement?.split("-")[0]
 	const isTop = side === "top"
@@ -328,6 +342,7 @@ const InlineComboboxContent: typeof ComboboxPopover = ({
 	return (
 		<Portal>
 			<ComboboxPopover
+				ref={popoverRef}
 				className={cn(
 					"z-500 max-h-[288px] w-[300px] overflow-y-auto rounded-md bg-popover shadow-lg border",
 					className,

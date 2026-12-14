@@ -72,8 +72,9 @@ export function FileExplorer() {
 		setWorkspace,
 		removeWorkspaceFromHistory,
 		openFolderPicker,
-		pinDirectory,
-		unpinDirectory,
+		favoriteEntry,
+		unfavoriteEntry,
+		moveEntry,
 		createNote,
 		createFolder,
 		deleteEntries,
@@ -281,8 +282,9 @@ export function FileExplorer() {
 			lookupEntryByPath,
 			entries,
 			pinnedDirectories,
-			pinDirectory,
-			unpinDirectory,
+			favoriteEntry,
+			unfavoriteEntry,
+			moveEntry,
 		})
 
 	const handleEntryPrimaryAction = useEntryPrimaryAction({

@@ -75,7 +75,7 @@ export function createWorkspaceExplorerCommands({
 			(pinned &&
 				(!isPathEqualOrDescendant(normalized, workspacePath) ||
 					(normalized !== normalizePathSeparators(workspacePath) &&
-						!getEntryByPath(normalized)?.isDirectory)))
+						!getEntryByPath(normalized))))
 		) {
 			return
 		}
@@ -198,6 +198,8 @@ export function createWorkspaceExplorerCommands({
 		recordWritingWords,
 		pinDirectory: (path: string) => updatePinnedDirectories(path, true),
 		unpinDirectory: (path: string) => updatePinnedDirectories(path, false),
+		favoriteEntry: (path: string) => updatePinnedDirectories(path, true),
+		unfavoriteEntry: (path: string) => updatePinnedDirectories(path, false),
 		setCurrentCollectionPath,
 		toggleCollectionView: () => {
 			const { currentCollectionPath, lastCollectionPath } = getSnapshot()

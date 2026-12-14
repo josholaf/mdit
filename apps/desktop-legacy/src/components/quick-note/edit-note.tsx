@@ -1,5 +1,6 @@
 import { useEffect } from "react"
 import { toast } from "sonner"
+import { ScreenCaptureProvider } from "@/contexts/screen-capture-context"
 import { useFontScale } from "@/hooks/use-font-scale"
 import { useSaveBeforeWindowClose } from "@/hooks/use-save-before-window-close"
 import { useDesktopRuntime } from "@/state"
@@ -21,13 +22,13 @@ export function EditNote({ filePath }: { filePath: string }) {
 	}, [filePath, openTab])
 
 	return (
-		<>
+		<ScreenCaptureProvider>
 			<div className="h-screen flex flex-col bg-muted">
 				<div className="flex-1 flex overflow-hidden">
 					<Editor hideNavigation />
 				</div>
 			</div>
 			<SettingsDialog />
-		</>
+		</ScreenCaptureProvider>
 	)
 }

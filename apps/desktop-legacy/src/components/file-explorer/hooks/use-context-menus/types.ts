@@ -28,6 +28,11 @@ export type UseFileExplorerMenusProps = {
 	lookupEntryByPath: (path: string) => WorkspaceEntry | undefined
 	entries: WorkspaceEntry[]
 	pinnedDirectories: string[]
-	pinDirectory: (path: string) => Promise<void>
-	unpinDirectory: (path: string) => Promise<void>
+	favoriteEntry: (path: string) => Promise<void>
+	unfavoriteEntry: (path: string) => Promise<void>
+	moveEntry: (
+		sourcePath: string,
+		destinationDirectoryPath: string,
+		options?: { onConflict?: "fail" | "auto-rename" },
+	) => Promise<boolean>
 }

@@ -6,9 +6,10 @@ import { Menu, MenuItem } from "@tauri-apps/api/menu"
 import { PinIcon, PinOffIcon } from "lucide-react"
 import { useCallback, useMemo } from "react"
 import { useShallow } from "zustand/shallow"
-import { useDesktopRuntime, useWorkspaceState } from "@/state"
+import { useDesktopRuntime, useDocumentState, useWorkspaceState } from "@/state"
+import { selectActiveTabPath } from "@/state/documents/selectors"
 import type { WorkspaceEntry } from "@/state/workspace"
-
+import { getExplorerEntryDisplayName } from "../utils/display-name"
 import { getEntryButtonClassName } from "../utils/entry-classnames"
 
 type PinnedListProps = {
@@ -24,8 +25,10 @@ export function PinnedList({ lookupEntryByPath }: PinnedListProps) {
 				workspacePath: state.workspacePath,
 			})),
 		)
-	const { setCurrentCollectionPath, unpinDirectory } =
+	const { setCurrentCollectionPath, unfavoriteEntry } =
 		useDesktopRuntime().workspace.commands
+	const { openTab } = useDesktopRuntime().documents.commands
+	const activeTabPath = useDocumentState((state) => selectActiveTabPath(state))
 
 	const normalizedWorkspacePath = useMemo(
 		() => (workspacePath ? normalizePathSeparators(workspacePath) : null),
@@ -40,17 +43,18 @@ export function PinnedList({ lookupEntryByPath }: PinnedListProps) {
 				const isWorkspaceRoot = normalizedWorkspacePath
 					? normalizedPath === normalizedWorkspacePath
 					: false
-				const displayName =
-					entry?.name ??
-					(isWorkspaceRoot
+				const displayName = entry
+					? getExplorerEntryDisplayName(entry.name, entry.isDirectory)
+					: isWorkspaceRoot
 						? normalizedWorkspacePath
 							? getFolderNameFromPath(normalizedWorkspacePath)
 							: normalizedPath
-						: getFolderNameFromPath(normalizedPath))
+						: getFolderNameFromPath(normalizedPath)
 
 				return {
 					path: normalizedPath,
 					name: displayName,
+					isDirectory: entry?.isDirectory ?? isWorkspaceRoot,
 					exists: isWorkspaceRoot || Boolean(entry),
 				}
 			})
@@ -58,10 +62,14 @@ export function PinnedList({ lookupEntryByPath }: PinnedListProps) {
 	}, [lookupEntryByPath, normalizedWorkspacePath, pinnedDirectories])
 
 	const handlePinnedClick = useCallback(
-		(path: string) => {
+		(path: string, isDirectory: boolean) => {
+			if (!isDirectory) {
+				void openTab(path)
+				return
+			}
 			setCurrentCollectionPath((prev) => (prev === path ? null : path))
 		},
-		[setCurrentCollectionPath],
+		[openTab, setCurrentCollectionPath],
 	)
 
 	const handleUnpin = useCallback(
@@ -70,9 +78,9 @@ export function PinnedList({ lookupEntryByPath }: PinnedListProps) {
 			if (currentCollectionPath === path) {
 				setCurrentCollectionPath(null)
 			}
-			await unpinDirectory(path)
+			await unfavoriteEntry(path)
 		},
-		[currentCollectionPath, unpinDirectory, setCurrentCollectionPath],
+		[currentCollectionPath, unfavoriteEntry, setCurrentCollectionPath],
 	)
 
 	const handleUnpinClick = useCallback(
@@ -94,7 +102,7 @@ export function PinnedList({ lookupEntryByPath }: PinnedListProps) {
 					items: [
 						await MenuItem.new({
 							id: `unpin-${path}`,
-							text: "Unpin",
+							text: "Remove from Favorites",
 							action: async () => {
 								// If the unpinned item is currently selected, clear the collection path
 								if (currentCollectionPath === path) {
@@ -120,15 +128,20 @@ export function PinnedList({ lookupEntryByPath }: PinnedListProps) {
 
 	return (
 		<div className="px-2">
+			<p className="px-2 pb-1 text-xs font-medium text-muted-foreground">
+				Favorites
+			</p>
 			<ul className="space-y-0.5">
 				{pinnedItems.map((item) => {
-					const isActive = currentCollectionPath === item.path
+					const isActive = item.isDirectory
+						? currentCollectionPath === item.path
+						: activeTabPath === item.path
 
 					return (
 						<li key={item.path}>
 							<button
 								type="button"
-								onClick={() => handlePinnedClick(item.path)}
+								onClick={() => handlePinnedClick(item.path, item.isDirectory)}
 								onContextMenu={(e) => handlePinnedContextMenu(item.path, e)}
 								className={getEntryButtonClassName({
 									isSelected: isActive,
@@ -145,7 +158,7 @@ export function PinnedList({ lookupEntryByPath }: PinnedListProps) {
 										}
 									}}
 									className="shrink-0 pl-1.5 pr-0.5 translate-y-0.25 outline-none focus-visible:ring-1 focus-visible:ring-ring/50 group"
-									aria-label="Unpin folder"
+									aria-label="Remove from favorites"
 								>
 									<PinIcon className="size-3.25 group-hover:hidden" />
 									<PinOffIcon className="size-3.25 hidden group-hover:block" />
