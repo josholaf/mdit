@@ -27,6 +27,11 @@ describe("settings tabs", () => {
 			"hotkeys",
 			"feedback",
 		])
-		expect(getSettingsTabs(false)).toEqual(["preferences", "ai", "hotkeys", "feedback"])
+		expect(getSettingsTabs(false)).toEqual([
+			"preferences",
+			"ai",
+			"hotkeys",
+			"feedback",
+		])
 	})
 })

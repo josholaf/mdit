@@ -5,7 +5,14 @@ describe("settings navigation", () => {
 	it("does not expose a license tab when a workspace is open", () => {
 		const tabs = getSettingsSections(true).flatMap((section) => section.tabs)
 
-		expect(tabs).toEqual(["preferences", "sync", "indexing", "ai", "hotkeys", "feedback"])
+		expect(tabs).toEqual([
+			"preferences",
+			"sync",
+			"indexing",
+			"ai",
+			"hotkeys",
+			"feedback",
+		])
 		expect(tabs).not.toContain("license")
 	})
 

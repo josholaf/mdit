@@ -3,7 +3,7 @@ import { getFolderNameFromPath } from "@mdit/utils/path-utils"
 import { Menu, MenuItem } from "@tauri-apps/api/menu"
 import { ChevronDown, InboxIcon } from "lucide-react"
 import { EntryIcon } from "@/components/icon-picker/entry-icon"
-import { useHotkeysState, useDesktopRuntime, useWorkspaceState } from "@/state"
+import { useDesktopRuntime, useHotkeysState, useWorkspaceState } from "@/state"
 
 type WorkspaceDropdownProps = {
 	workspacePath: string | null
@@ -51,38 +51,80 @@ export function WorkspaceDropdown({
 	const openNativeMenu = async () => {
 		try {
 			const items = []
-			for (const path of recentWorkspacePaths.filter((item) => item !== workspacePath)) {
-				items.push(await MenuItem.new({
-					id: `workspace-${recentWorkspacePaths.indexOf(path)}`,
-					text: getFolderNameFromPath(path),
-					action: () => onWorkspaceSelect(path),
-				}))
+			for (const path of recentWorkspacePaths.filter(
+				(item) => item !== workspacePath,
+			)) {
+				items.push(
+					await MenuItem.new({
+						id: `workspace-${recentWorkspacePaths.indexOf(path)}`,
+						text: getFolderNameFromPath(path),
+						action: () => onWorkspaceSelect(path),
+					}),
+				)
 			}
 			if (workspacePath) {
-				items.push(await MenuItem.new({ id: "new-note", text: "New note", action: onNewNote }))
-				items.push(await MenuItem.new({ id: "new-folder", text: "New folder", action: onNewFolder }))
-				items.push(await MenuItem.new({ id: "reveal-active", text: "Reveal active note", action: onRevealActiveNote }))
-				items.push(await MenuItem.new({ id: "collapse-all", text: "Collapse all folders", action: onCollapseAll }))
+				items.push(
+					await MenuItem.new({
+						id: "new-note",
+						text: "New note",
+						action: onNewNote,
+					}),
+				)
+				items.push(
+					await MenuItem.new({
+						id: "new-folder",
+						text: "New folder",
+						action: onNewFolder,
+					}),
+				)
+				items.push(
+					await MenuItem.new({
+						id: "reveal-active",
+						text: "Reveal active note",
+						action: onRevealActiveNote,
+					}),
+				)
+				items.push(
+					await MenuItem.new({
+						id: "collapse-all",
+						text: "Collapse all folders",
+						action: onCollapseAll,
+					}),
+				)
 			}
-			items.push(await MenuItem.new({
-				id: "open-folder",
-				text: openFolderHotkey ? `Open Folder…  (${openFolderHotkey})` : "Open Folder…",
-				action: onOpenFolderPicker,
-			}))
+			items.push(
+				await MenuItem.new({
+					id: "open-folder",
+					text: openFolderHotkey
+						? `Open Folder…  (${openFolderHotkey})`
+						: "Open Folder…",
+					action: onOpenFolderPicker,
+				}),
+			)
 			if (workspacePath) {
 				for (const name of VAULT_ICON_CHOICES) {
-					items.push(await MenuItem.new({
-						id: `vault-icon-${name}`,
-						text: `${vaultIcon === name ? "✓ " : ""}Vault icon: ${name}`,
-						action: () => { void setVaultIcon(vaultIcon === name ? null : name) },
-					}))
+					items.push(
+						await MenuItem.new({
+							id: `vault-icon-${name}`,
+							text: `${vaultIcon === name ? "✓ " : ""}Vault icon: ${name}`,
+							action: () => {
+								void setVaultIcon(vaultIcon === name ? null : name)
+							},
+						}),
+					)
 				}
-				for (const path of recentWorkspacePaths.filter((item) => item !== workspacePath)) {
-					items.push(await MenuItem.new({
-						id: `remove-workspace-${recentWorkspacePaths.indexOf(path)}`,
-						text: `Remove ${getFolderNameFromPath(path)} from recent folders`,
-						action: () => { void onWorkspaceRemove(path) },
-					}))
+				for (const path of recentWorkspacePaths.filter(
+					(item) => item !== workspacePath,
+				)) {
+					items.push(
+						await MenuItem.new({
+							id: `remove-workspace-${recentWorkspacePaths.indexOf(path)}`,
+							text: `Remove ${getFolderNameFromPath(path)} from recent folders`,
+							action: () => {
+								void onWorkspaceRemove(path)
+							},
+						}),
+					)
 				}
 			}
 			const menu = await Menu.new({ items })
@@ -101,7 +143,11 @@ export function WorkspaceDropdown({
 			aria-label="Choose workspace folder"
 			title="Choose workspace folder"
 		>
-			<EntryIcon icon={vaultIcon} fallback={InboxIcon} className="shrink-0 text-muted-foreground" />
+			<EntryIcon
+				icon={vaultIcon}
+				fallback={InboxIcon}
+				className="shrink-0 text-muted-foreground"
+			/>
 			<span className="flex-1 text-start text-sm text-overflow-mask">
 				{currentWorkspaceName}
 			</span>

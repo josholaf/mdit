@@ -4,11 +4,12 @@ import {
 	type LocalMutationTarget,
 } from "@mdit/local-fs-origin"
 import { createState } from "../create-state"
-import { countWords, todayKey } from "./settings"
 import { createWorkspaceExplorerCommands } from "./explorer-commands"
 import { createWorkspaceFileCommands } from "./file-commands"
 import {
+	countWords,
 	readOpenedFileSettings,
+	todayKey,
 	type WorkspaceSettingsRepository,
 } from "./settings"
 import { createWorkspaceTreeProjection } from "./tree-projection"
@@ -133,9 +134,11 @@ export function createWorkspaceRuntime({
 			writingActivity: nextActivity,
 			writingEntries: { ...writingEntries, [path]: day },
 		})
-		void settings.saveSettings(workspacePath, { writingActivity: nextActivity }).catch((error) => {
-			console.error("Failed to save writing activity:", error)
-		})
+		void settings
+			.saveSettings(workspacePath, { writingActivity: nextActivity })
+			.catch((error) => {
+				console.error("Failed to save writing activity:", error)
+			})
 	}
 
 	const runTransition = (work: () => Promise<void>) => {
@@ -356,7 +359,8 @@ export function createWorkspaceRuntime({
 		commands: {
 			...fileCommands,
 			getEntryByPath: tree.getEntryByPath,
-			readDocumentContent: async (path: string) => (await readDocument(path))?.content ?? null,
+			readDocumentContent: async (path: string) =>
+				(await readDocument(path))?.content ?? null,
 			refreshWorkspaceEntries: tree.refreshWorkspaceEntries,
 			updateEntryModifiedDate: tree.updateEntryModifiedDate,
 			recordWritingActivity,
